@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Yer resurslarini boshqarish — Interaktiv Test Platformasi</title>
+  <style>
+    :root {
+      --bg-deep: #0b0704;
+      --bg-surface: #140d08;
+      --bg-card: #19110b;
+      --bg-card-hover: #22170e;
+      --accent-orange: #ff6b00;
+      --accent-amber: #ff9429;
+      --accent-brown: #8a4b19;
+      --accent-glow: rgba(255, 107, 0, 0.28);
+      --border-subtle: rgba(255, 148, 41, 0.16);
+      --border-strong: rgba(255, 107, 0, 0.45);
+      --text-main: #f7f3ef;
+      --text-muted: #a69586;
+      --text-dim: #736356;
+      --success-bg: rgba(16, 185, 129, 0.18);
+      --success-border: #10b981;
+      --success-text: #6ee7b7;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --danger-border: #ef4444;
+      --danger-text: #fca5a5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 107, 0, 0.18) 0%, rgba(11, 7, 4, 0) 55%),
+        radial-gradient(circle at 85% 65%, rgba(255, 148, 41, 0.09) 0%, rgba(11, 7, 4, 0) 50%),
+        repeating-linear-gradient(0deg, rgba(255, 148, 41, 0.02) 0px, rgba(255, 148, 41, 0.02) 1px, transparent 1px, transparent 28px);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    button:focus, button:active {
+      outline: none;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px 28px;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= SPLASH SCREEN ================= */
+    #splash-screen {
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding-top: 44px;
+      padding-bottom: 32px;
+      position: relative;
+    }
+
+    .splash-glow {
+      position: absolute;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(255, 107, 0, 0.26) 0%, rgba(255, 107, 0, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .splash-top {
+      z-index: 1;
+      margin-top: 12px;
+    }
+
+    .splash-eyebrow {
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .splash-eyebrow span {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .splash-display {
+      font-size: clamp(2.1rem, 7.5vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ff851b 0%, #ff5500 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 30px rgba(255, 107, 0, 0.25);
+    }
+
+    .splash-sub {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .splash-center {
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .emblem-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #1f140c, #0f0905);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 0 40px rgba(255, 107, 0, 0.28), inset 0 0 20px rgba(255, 107, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .emblem-ring::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 148, 41, 0.3);
+    }
+
+    .emblem-icon {
+      font-size: 2.7rem;
+      filter: drop-shadow(0 4px 12px rgba(255, 107, 0, 0.4));
+    }
+
+    .btn-start {
+      background: linear-gradient(180deg, #9c531b 0%, #6b360f 100%);
+      border: 1px solid rgba(255, 162, 82, 0.45);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 18px 54px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(255, 107, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-start:hover {
+      background: linear-gradient(180deg, #ff7714 0%, #cc4b00 100%);
+      box-shadow: 0 12px 34px rgba(255, 107, 0, 0.42);
+    }
+
+    .btn-start:active {
+      transform: scale(0.97);
+    }
+
+    .creator-credit {
+      z-index: 1;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      padding: 8px 16px;
+      border-top: 1px solid rgba(255, 148, 41, 0.14);
+    }
+
+    .creator-credit strong {
+      color: var(--accent-amber);
+      font-weight: 700;
+    }
+
+    /* ================= HOME SCREEN ================= */
+    .home-header {
+      background: linear-gradient(160deg, #1b120b 0%, #110a06 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .home-header::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(255, 107, 0, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .subject-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-amber);
+    }
+
+    .total-badge {
+      background: rgba(255, 107, 0, 0.15);
+      border: 1px solid var(--border-strong);
+      color: #ffb067;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .home-title {
+      font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    .home-title span {
+      color: var(--accent-orange);
+    }
+
+    .btn-quick {
+      width: 100%;
+      background: linear-gradient(90deg, #ff6b00 0%, #d94e00 100%);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 15px 20px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(255, 107, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-quick:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-quick:active {
+      transform: scale(0.985);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0 12px;
+    }
+
+    .section-heading h2 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-main);
+    }
+
+    .section-heading h2 span {
+      color: var(--accent-orange);
+    }
+
+    /* 2x2 Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .module-card {
+      background: linear-gradient(165deg, #1b120b 0%, #120b06 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 128px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .module-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-orange), transparent);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .module-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(255, 107, 0, 0.16);
+    }
+
+    .module-card:hover::after {
+      opacity: 1;
+    }
+
+    .module-card:active {
+      transform: scale(0.98);
+    }
+
+    .module-pill {
+      display: inline-block;
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .module-card:nth-child(2) .module-pill {
+      background: rgba(255, 107, 0, 0.2);
+      border-color: rgba(255, 107, 0, 0.4);
+      color: #ffb36b;
+    }
+
+    .module-range {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .module-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .module-arrow {
+      color: var(--accent-orange);
+      font-weight: 800;
+    }
+
+    /* Leaderboard */
+    .records-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .btn-clear {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 5px 11px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-clear:hover {
+      color: var(--danger-text);
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .records-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .record-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #191009;
+      border: 1px solid rgba(255, 148, 41, 0.09);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .record-name {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .record-date {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .record-score {
+      text-align: right;
+      font-weight: 800;
+      color: var(--accent-amber);
+    }
+
+    .record-score small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .record-empty {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      font-style: italic;
+    }
+
+    .home-footer {
+      margin-top: auto;
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    /* ================= QUIZ SCREEN ================= */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-nav {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-nav:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-finish {
+      border-color: rgba(255, 107, 0, 0.35);
+      color: #ffb067;
+    }
+
+    .quiz-counter {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent-amber);
+      background: rgba(255, 107, 0, 0.12);
+      border: 1px solid rgba(255, 107, 0, 0.25);
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #1f140c;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 148, 41, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff6b00, #ffaa44);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .question-card {
+      background: linear-gradient(165deg, #1b120b 0%, #120b06 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .question-mode-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent-orange);
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: clamp(1.05rem, 3.6vw, 1.24rem);
+      font-weight: 700;
+      line-height: 1.48;
+      color: #ffffff;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1.5px solid rgba(255, 148, 41, 0.16);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.96rem;
+      line-height: 1.42;
+      color: var(--text-main);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: rgba(255, 107, 0, 0.14);
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      color: var(--accent-amber);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #ecfdf5;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--success-border);
+      border-color: var(--success-border);
+      color: #052e16;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #fef2f2;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--danger-border);
+      border-color: var(--danger-border);
+      color: #450a0a;
+    }
+
+    /* ================= RESULT SCREEN ================= */
+    #result-screen {
+      justify-content: center;
+      align-items: center;
+    }
+
+    .result-card {
+      width: 100%;
+      background: linear-gradient(165deg, #1b120b 0%, #110a06 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 107, 0, 0.15);
+    }
+
+    .result-subtitle {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .record-banner {
+      display: none;
+      background: linear-gradient(90deg, rgba(255, 107, 0, 0.22), rgba(255, 170, 68, 0.22));
+      border: 1px solid var(--accent-orange);
+      color: #ffd09b;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+      width: fit-content;
+    }
+
+    .record-banner.show {
+      display: inline-block;
+      animation: popIn 0.35s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .result-percent {
+      font-size: clamp(3rem, 11vw, 4.4rem);
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(180deg, #ff9933 0%, #ff5500 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 8px 0 6px;
+    }
+
+    .result-summary {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-box {
+      background: #150d08;
+      border: 1px solid rgba(255, 148, 41, 0.14);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+    }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stat-val.good { color: var(--success-text); }
+    .stat-val.bad { color: var(--danger-text); }
+
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary-action {
+      width: 100%;
+      background: linear-gradient(90deg, #ff6b00 0%, #d94e00 100%);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 15px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 20px rgba(255, 107, 0, 0.28);
+    }
+
+    .btn-secondary-action {
+      width: 100%;
+      background: #1f140c;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-secondary-action:hover {
+      border-color: var(--border-strong);
+    }
+
+    @media (min-width: 520px) {
+      .result-actions {
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. SPLASH SCREEN -->
+  <section id="splash-screen" class="screen active">
+    <div class="splash-glow"></div>
+    <div class="splash-top">
+      <div class="splash-eyebrow">Interaktiv <span>Test Platformasi</span></div>
+      <h1 class="splash-display">YER RESURSLARINI<br>BOSHQARISH</h1>
+      <p class="splash-sub">Bilimingizni tezkor va bo‘limlar kesimida sinab ko‘ring</p>
+    </div>
+
+    <div class="splash-center">
+      <div class="emblem-ring">
+        <span class="emblem-icon">🌍</span>
+      </div>
+      <button id="btn-enter" class="btn-start" type="button">BOSHLASH</button>
+    </div>
+
+    <footer class="creator-credit">Tuzuvchi: <strong>Normamatov Asadbek</strong></footer>
+  </section>
+
+  <!-- 2. HOME SCREEN -->
+  <section id="home-screen" class="screen">
+    <header class="home-header">
+      <div class="header-top-row">
+        <span class="subject-tag">Fan bazasi</span>
+        <span id="total-questions-badge" class="total-badge">Jami: 170 ta savol</span>
+      </div>
+      <h1 class="home-title">Yer resurslarini <span>boshqarish</span></h1>
+      <button id="btn-quick-30" class="btn-quick" type="button">⚡ TEZKOR 30</button>
+    </header>
+
+    <div class="section-heading">
+      <h2>Test Bo‘limlari <span>(4 qism)</span></h2>
+    </div>
+    <div id="modules-grid" class="modules-grid"></div>
+
+    <div class="records-box">
+      <div class="section-heading" style="margin-top: 0;">
+        <h2>🏆 Rekordlar <span>taxtachasi</span></h2>
+        <button id="btn-clear-records" class="btn-clear" type="button">Tozalash</button>
+      </div>
+      <div id="records-list" class="records-list"></div>
+    </div>
+
+    <footer class="home-footer">
+      <div class="creator-credit">Tuzuvchi: <strong>Normamatov Asadbek</strong></div>
+    </footer>
+  </section>
+
+  <!-- 3. QUIZ SCREEN -->
+  <section id="quiz-screen" class="screen">
+    <div class="quiz-topbar">
+      <button id="btn-back-home" class="btn-nav" type="button">← Bo‘limlar</button>
+      <div id="quiz-counter" class="quiz-counter">1 / 30</div>
+      <button id="btn-finish-early" class="btn-nav btn-finish" type="button">⏹ Yakunlash</button>
+    </div>
+
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <div class="question-card">
+      <div id="question-mode-label" class="question-mode-label">1-Bo‘lim</div>
+      <div id="question-text" class="question-text">Savol matni</div>
+    </div>
+
+    <div id="options-list" class="options-list"></div>
+  </section>
+
+  <!-- 4. RESULT SCREEN -->
+  <section id="result-screen" class="screen">
+    <div class="result-card">
+      <div id="result-mode-title" class="result-subtitle">Test natijasi</div>
+      <div id="new-record-banner" class="record-banner">🏆 Yangi rekord o‘rnatildi!</div>
+      <div id="result-percent" class="result-percent">0%</div>
+      <div id="result-summary" class="result-summary">0 ta savoldan 0 tasi to‘g‘ri</div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="stat-correct" class="stat-val good">0</div>
+          <div class="stat-lbl">To‘g‘ri javoblar</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-wrong" class="stat-val bad">0</div>
+          <div class="stat-lbl">Noto‘g‘ri / Belgilanmagan</div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button id="btn-retry" class="btn-primary-action" type="button">↻ Qayta ishlash</button>
+        <button id="btn-result-home" class="btn-secondary-action" type="button">Bosh sahifa</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const ALL_QUESTIONS = [
+  {
+    "q": "Yer resurslarining uchta asosiy xususiyatiga makon, unumdorlik va qaysi tabiiy jarayonlar kiradi?",
+    "options": [
+      "Suv va biologik jarayonlar",
+      "Suv va geodezik jarayonlar",
+      "Havo va kimyoviy jarayonlar",
+      "Suv va texnik jarayonlar"
+    ],
+    "answer": "Suv va biologik jarayonlar"
+  },
+  {
+    "q": "Buxoro vohasidagi sug'oriladigan dala va cho'l yaylovi bir xil maydonga ega bo'lganda qaysi ko'rsatkich farqlanadi?",
+    "options": [
+      "Ularning iqtisodiy vazifalari",
+      "Ularning huquqiy kadastri tartibi",
+      "Ularning ma'muriy chegarasi",
+      "Ularning topografik xaritasi"
+    ],
+    "answer": "Ularning iqtisodiy vazifalari"
+  },
+  {
+    "q": "Yer resurslarini iqtisodiy tahlil qilishda maydondan tashqari qaysi ko'rsatkichlar asosiy ahamiyatga ega?",
+    "options": [
+      "Bonitet va yo'l masofasi",
+      "Kanal va elektr ta'minoti",
+      "Ekin va ma'muriy chegara",
+      "Bonitet va suv ta'minoti"
+    ],
+    "answer": "Bonitet va suv ta'minoti"
+  },
+  {
+    "q": "Yer resurslarini boshqarish obyekti ierarxiyasida tumandan keyin qaysi hududiy birlik keladi?",
+    "options": [
+      "Respublika va viloyat birligi",
+      "Viloyat va mahalla birligi",
+      "Uchastka va kontur birligi",
+      "Xo'jalik va ferma birligi"
+    ],
+    "answer": "Uchastka va kontur birligi"
+  },
+  {
+    "q": "Fermer dalasidagi zovur faoliyatiga qaysi tashkilot bevosita mas'ul hisoblanadi?",
+    "options": [
+      "Kadastr davlat xizmati",
+      "Suv xo'jaligi tashkiloti",
+      "Tuman adliya bo'limi",
+      "Qishloq qurilish banki"
+    ],
+    "answer": "Suv xo'jaligi tashkiloti"
+  },
+  {
+    "q": "Yer resurslarini boshqarishning uzoq muddatli strategik maqsadi nimadan iborat?",
+    "options": [
+      "Iqtisodiy foyda va soliq tushumini oshirish",
+      "Iqtisodiy foyda va ekologiyani tenglashtirish",
+      "Hosil va mahsulot eksportini ko'paytirish",
+      "Sanoat va shahar hududlarini kengaytirish"
+    ],
+    "answer": "Iqtisodiy foyda va ekologiyani tenglashtirish"
+  },
+  {
+    "q": "Shartli 100 ga maydondan 30 ga sho'rlangan bo'lsa, uni 20 ga gacha kamaytirish nimani anglatadi?",
+    "options": [
+      "O'n gektar yerni tiklash vazifasini",
+      "Yigirma gektar yerni sotish rejasini",
+      "O'ttiz gektar yerni hisobdan chiqarishni",
+      "Ellik gektar yerni zaxiraga olishni"
+    ],
+    "answer": "O'n gektar yerni tiklash vazifasini"
+  },
+  {
+    "q": "Yer hisobi va monitoringi bir-biridan qanday asosiy xususiyati bilan farqlanadi?",
+    "options": [
+      "Hisob zaxirani, monitoring o'zgarishni ko'rsatadi",
+      "Hisob xaritaniki, monitoring hujjatniki ekanini",
+      "Hisob kadastrniki, monitoring sudniki ekanini",
+      "Hisob moliyaniki, monitoring soliqniki ekanini"
+    ],
+    "answer": "Hisob zaxirani, monitoring o'zgarishni ko'rsatadi"
+  },
+  {
+    "q": "Daladagi haqiqiy ekin konturi elektron xaritadan farq qilganda qanday amaliy chora ko'riladi?",
+    "options": [
+      "Ekin maydonlari darhol buzib",
+      "Jarima va soliq stavkalari oshiriladi",
+      "Huquqiy hujjatlar darhol bekor",
+      "O'lchov va hujjatlar taqqoslanadi"
+    ],
+    "answer": "O'lchov va hujjatlar taqqoslanadi"
+  },
+  {
+    "q": "Yuz gektar ekin uchun gektariga 5000 m3 suv talab etilsa, jami suv hajmi qancha bo'ladi?",
+    "options": [
+      "Besh yuz ming kub metr",
+      "Nol nuqta besh million m3",
+      "Yuz ming kub metr hajmi",
+      "Besh million kub metr"
+    ],
+    "answer": "Besh yuz ming kub metr"
+  },
+  {
+    "q": "Suv imkoniyati 400 ming m3 bo'lganda 500 ming m3 talabni qondirish uchun qanday reja tuziladi?",
+    "options": [
+      "Yangi daryo o'zanini darhol qazish rejalashtiriladi",
+      "Qishloq aholisiga suv berishni vaqtincha to'xtatish",
+      "Yerning huquqiy toifasi darhol o'zgartiriladi",
+      "Ekin va sug'orish texnologiyasi o'zgartiriladi"
+    ],
+    "answer": "Ekin va sug'orish texnologiyasi o'zgartiriladi"
+  },
+  {
+    "q": "Dala yo'li uzunligi 6 km dan 4 km ga kamayganda bir qatnovda qancha masofa tejaladi?",
+    "options": [
+      "Ikki kilometr masofa tejaladi",
+      "O'n kilometr masofa tejaladi",
+      "Nol nuqta besh kilometr tejaladi",
+      "Besh kilometr masofa tejaladi"
+    ],
+    "answer": "Ikki kilometr masofa tejaladi"
+  },
+  {
+    "q": "Yer tuzish va hududni tashkil etishda mayda va tarqoq konturlar qanday salbiy oqibat beradi?",
+    "options": [
+      "Ishlab chiqarish xarajatini oshiradi",
+      "Tuproq bonitet balini pasaytiradi",
+      "Soliq stavkalarini keskin oshiradi",
+      "Kadastr raqamini bekor qiladi"
+    ],
+    "answer": "Ishlab chiqarish xarajatini oshiradi"
+  },
+  {
+    "q": "Kadastr va axborot tizimlarida geometrik sifatni tekshirishda poligon uchun qanday talab qo'yiladi?",
+    "options": [
+      "Poligon uchburchak shaklda bo'lishi",
+      "Poligon yopiq va takrorlanmas bo'lishi",
+      "Poligon to'g'ri to'rtburchak bo'lishi",
+      "Poligon doiraviy shaklga ega bo'lishi"
+    ],
+    "answer": "Poligon yopiq va takrorlanmas bo'lishi"
+  },
+  {
+    "q": "Kadastr mutaxassisi GNSS o'lchovi, ortofoto va huquq hujjatini qanday vosita orqali bog'laydi?",
+    "options": [
+      "Bitta soliq kodi ko'rsatkichi",
+      "Bir uchastka raqami orqali",
+      "Bitta pasport seriyasi raqami",
+      "Bitta mahalla nomi turdagi"
+    ],
+    "answer": "Bir uchastka raqami orqali"
+  },
+  {
+    "q": "NIR ko'rsatkichi 0,48 va Red ko'rsatkichi 0,16 bo'lganda NDVI vegetatsiya indeksi nechaga teng?",
+    "options": [
+      "Nol nuqta ellik qiymatiga",
+      "Nol nuqta oltmish qiymatiga",
+      "Nol nuqta o'ttiz qiymatiga",
+      "Bir nuqta yigirma qiymatiga"
+    ],
+    "answer": "Nol nuqta ellik qiymatiga"
+  },
+  {
+    "q": "Cho'l yaylovlarida NDVI vegetatsiya indeksining pasayishi qaysi omillar bilan bog'liq bo'lishi mumkin?",
+    "options": [
+      "Yog'in va chorva bosimi bilan",
+      "Soliq va narx siyosati bilan",
+      "Yo'l va transport harakati bilan",
+      "Sanoat va qurilish hajmi bilan"
+    ],
+    "answer": "Yog'in va chorva bosimi bilan"
+  },
+  {
+    "q": "O'n gektar daladan 40 tonna mahsulot olinib 50 ming m3 suv sarflansa hosildorlik qancha?",
+    "options": [
+      "O'n tonna gektariga teng",
+      "Qirq tonna gektariga teng",
+      "Nol nuqta sakkiz tonna teng",
+      "To'rt tonna gektariga teng"
+    ],
+    "answer": "To'rt tonna gektariga teng"
+  },
+  {
+    "q": "O'n gektar daladan 40 tonna mahsulot va 50 ming m3 suv sarfida suv mahsuldorligi qancha?",
+    "options": [
+      "To'rt kilogramm kub metr ko'rsatkichga",
+      "Nol nuqta sakkiz kilogramm kub metrga",
+      "Ellik kilogramm kub metr ko'rsatkichga",
+      "Bir nuqta ikki kilogramm ko'rsatkichga"
+    ],
+    "answer": "Nol nuqta sakkiz kilogramm kub metrga"
+  },
+  {
+    "q": "Boshqaruv rejasi uchun indikator pasportida qaysi ko'rsatkichlar majburiy ravishda ko'rsatiladi?",
+    "options": [
+      "Soliq turi va bank rekvizitlari",
+      "Xodimlar soni va oylik maoshi",
+      "Bino rangi va devor balandligi",
+      "Birlik, maqsad va o'lchash davri"
+    ],
+    "answer": "Birlik, maqsad va o'lchash davri"
+  },
+  {
+    "q": "Yuzta kadastr yozuvidan 85 tasi tekshirilgan bo'lsa boshqaruv rejasi qamrovi necha foizni tashkil etadi?",
+    "options": [
+      "Yuz foizni qamrab tashkil etadi",
+      "Sakson besh foizni tashkil etadi",
+      "Ellik foizni yarim tashkil etadi",
+      "Oltmish besh foizni tashkil etadi"
+    ],
+    "answer": "Sakson besh foizni tashkil etadi"
+  },
+  {
+    "q": "Boshqaruv qarori va qayta aloqa sikli qaysi bosqichdan boshlanishi belgilangan?",
+    "options": [
+      "Jarima qo'llash bosqichidan",
+      "Soliq undirish bosqichidan",
+      "Sudga murojaat qilishidan",
+      "Muammoni aniqlash bosqichidan"
+    ],
+    "answer": "Muammoni aniqlash bosqichidan"
+  },
+  {
+    "q": "Yerga oid huquqiy tahlilda qaror loyihasi bo'yicha qaysi uchta asosiy savol o'rganiladi?",
+    "options": [
+      "Qancha turadi, daromad va soliqlar",
+      "Qayerda joylashgan, maydon va ekinlar",
+      "Kim qabul qiladi, norma va tartib",
+      "Kim qurgan, bino va qurilish material"
+    ],
+    "answer": "Kim qabul qiladi, norma va tartib"
+  },
+  {
+    "q": "Yangi ishlab chiqarish maydoni tanlanayotganda birinchi navbatda qaysi huquqiy ko'rsatkich aniqlanadi?",
+    "options": [
+      "Uchastka toifasi va berish tartibi",
+      "Ekin turi va hosildorlik darajasi",
+      "Tadbirkor daromadi va xarajatlari",
+      "Bino balandligi va xonalar soni"
+    ],
+    "answer": "Uchastka toifasi va berish tartibi"
+  },
+  {
+    "q": "Tuproq sho'rlanishini baholashda qaysi fizik ko'rsatkich va o'lchov usuli ishlatiladi?",
+    "options": [
+      "Magnit maydon kuchlanganligi darajasi",
+      "Elektr o'tkazuvchanlik ko'rsatkichi",
+      "Issiqlik o'tkazuvchanlik ko'rsatkichlari",
+      "Ovoz tarqalish tezligi ko'rsatkichlari"
+    ],
+    "answer": "Elektr o'tkazuvchanlik ko'rsatkichi"
+  },
+  {
+    "q": "Buxoro viloyatida sho'rlanish xavfi yuqori bo'lgan maydonlarda qaysi tizimlar birga baholanadi?",
+    "options": [
+      "Elektr va gaz tizimlari",
+      "Yo'l va transport tizimi",
+      "Aloqa va internet tizimi",
+      "Suv va drenaj tizimlari"
+    ],
+    "answer": "Suv va drenaj tizimlari"
+  },
+  {
+    "q": "Ochiq tanlov va savdo materiallarida qatnashchilar uchun qanday axborot shartlari yaratiladi?",
+    "options": [
+      "G'olib nomi va familiyasi e'lon",
+      "Soliq imtiyozlari maxfiy ravishda saqlanadi",
+      "Obyekt tavsifi va cheklovlar e'lon qilinadi",
+      "Yer narxi savdo yakunlanganida aytiladi"
+    ],
+    "answer": "Obyekt tavsifi va cheklovlar e'lon qilinadi"
+  },
+  {
+    "q": "Adolatlilik va oshkoralik tamoyilining amaliy samaradorligi qaysi ko'rsatkich orqali baholanadi?",
+    "options": [
+      "Tushgan soliq va jarima summalari",
+      "Qurilgan binolar va qavatlar soni",
+      "Ochiq ma'lumot va shikoyatlar soni",
+      "Ekilgan daraxtlar va hosil hajmi"
+    ],
+    "answer": "Ochiq ma'lumot va shikoyatlar soni"
+  },
+  {
+    "q": "Yerga oid qarorlarni shakllantirishda ko'p mezonli baholashda qaysi ko'rsatkichlar hisobga olinadi?",
+    "options": [
+      "Suv ta'minoti, tuproq va transport",
+      "Soliq stavkasi, jarima va korxona nomi",
+      "Xodimlar maoshi, forma va ish vaqtlari",
+      "Bino rangi, devor va fasad ko'rinishi"
+    ],
+    "answer": "Suv ta'minoti, tuproq va transport"
+  },
+  {
+    "q": "Ko'p mezonli baholash o'tkazilganda huquqiy taqiq mavjud bo'lgan variantlar qanday ko'rib chiqiladi?",
+    "options": [
+      "Yuqori ball berib turdagi",
+      "Dastlab chiqarib tashlanadi",
+      "Soliq imtiyozi berilib",
+      "Qaror qabul qilingach turdagi"
+    ],
+    "answer": "Dastlab chiqarib tashlanadi"
+  },
+  {
+    "q": "O'zbekiston Respublikasi Yer kodeksining 8-moddasi qaysi asosiy huquqiy tushunchani belgilaydi?",
+    "options": [
+      "Kadastr raqamini shakllantirishni",
+      "Soliq stavkalarini hisoblashni",
+      "Yer fondi toifalarini tasniflashni",
+      "Qurilish ruxsatnomalarini berishni"
+    ],
+    "answer": "Yer fondi toifalarini tasniflashni"
+  },
+  {
+    "q": "Konstitutsiyaviy umumiy prinsip bilan Yer kodeksidagi maxsus tartibni qo'llashda nima muhim?",
+    "options": [
+      "Normaning amaldagi tahririni tekshirish",
+      "Eski nashrdagi qoidalardan foydalanish",
+      "Mahalliy og'zaki kelishuvlarga tayanish",
+      "Hujjat sanasiga umuman e'tibor bermaslik"
+    ],
+    "answer": "Normaning amaldagi tahririni tekshirish"
+  },
+  {
+    "q": "Ko'chmas mulkka bo'lgan huquqlarni davlat ro'yxatidan o'tkazish qaysi qonun bilan tartibga solinadi?",
+    "options": [
+      "O'RQ-803-sonli Maxsus Qonun bilan",
+      "O'RQ-500-sonli Shaharsozlik Qonuni",
+      "O'RQ-100-sonli Fuqarolik Qonuni bilan",
+      "O'RQ-300-sonli Soliq Qonuni bilan"
+    ],
+    "answer": "O'RQ-803-sonli Maxsus Qonun bilan"
+  },
+  {
+    "q": "Yer uchastkasiga bo'lgan huquqni tekshirishda kadastr pasporti qanday huquqiy maqomga ega?",
+    "options": [
+      "Kadastr pasporti mulk huquqini beradi",
+      "Kadastr pasporti ijara shartnomasidir",
+      "Kadastr pasporti huquq beruvchi emas",
+      "Kadastr pasporti davlatning qaroridir"
+    ],
+    "answer": "Kadastr pasporti huquq beruvchi emas"
+  },
+  {
+    "q": "Yer berish, toifani o'zgartirish va ruxsat etilgan foydalanish turini belgilash qanday jarayonlar?",
+    "options": [
+      "Alohida va tegishli vakolatli jarayonlar",
+      "Bir vaqtda avtomatik bajariladigan ishlar",
+      "Tuman hokimining og'zaki qarorlari",
+      "Kadastr muhandisi tomonidan qilinadigan ish"
+    ],
+    "answer": "Alohida va tegishli vakolatli jarayonlar"
+  },
+  {
+    "q": "Qishloq xo'jaligi yerida omborxona qurish istagi paydo bo'lganda birinchi qanday chora ko'riladi?",
+    "options": [
+      "Poydevor uchun darhol kovlash boshlanadi",
+      "Tadbirkorga qurilish uchun ruxsat beriladi",
+      "Loyiha yer rejimiga mosligi baholanadi",
+      "Yerning bonitet bali darhol pasaytiriladi"
+    ],
+    "answer": "Loyiha yer rejimiga mosligi baholanadi"
+  },
+  {
+    "q": "Shaharsozlik kodeksiga ko'ra muhandislik tarmoqlari o'tgan yerlarda qanday cheklovlar bo'lishi mumkin?",
+    "options": [
+      "Soliqni ikki baravar oshirish cheklovi",
+      "Aholi harakatini taqiqlash cheklovlari",
+      "Servitut va muhofaza zonalari cheklovi",
+      "Ekin ekishni belgilangan qilish cheklovi"
+    ],
+    "answer": "Servitut va muhofaza zonalari cheklovi"
+  },
+  {
+    "q": "Shahar chetidagi uchastka rejalashtirilgan yo'l koridoriga tushganda qaysi hujjatlar solishtiriladi?",
+    "options": [
+      "Soliq kvitansiyasi va pasport",
+      "Ekin sxemasi va traktor hujjatlari",
+      "Suv shartnomasi va elektr",
+      "Kadastr chegarasi va bosh reja"
+    ],
+    "answer": "Kadastr chegarasi va bosh reja"
+  },
+  {
+    "q": "Chegara nizosini ko'rib chiqishda taraf taxmini va geodezik o'lchov fayli qanday baholanadi?",
+    "options": [
+      "Taraf taxmini asosiy manba qilib olinadi",
+      "Har ikkisi bekor qilinib yer tortib olinadi",
+      "O'lchov va hujjatlar dalil hisoblanadi",
+      "Mahalla raisining shaxsiy qarori"
+    ],
+    "answer": "O'lchov va hujjatlar dalil hisoblanadi"
+  },
+  {
+    "q": "Yer qonunchiligi buzilganda javobgarlik turini belgilashda qaysi omillar asosiy hisoblanadi?",
+    "options": [
+      "Qilmish, zarar va qonuniy tarkib",
+      "Shaxsning yoshi va oilaviy",
+      "Yerning bozor narxi va bino fasad",
+      "Mahalla raisining shaxsiy turdagi"
+    ],
+    "answer": "Qilmish, zarar va qonuniy tarkib"
+  },
+  {
+    "q": "Yerga oid normativ-huquqiy hujjatning amaldagi tahririni tekshirish uchun qaysi rasmiy manba qo'llaniladi?",
+    "options": [
+      "Ijtimoiy tarmoqlar va xususiy",
+      "Gazeta va jurnallar rasmiy",
+      "Eski bosma darsliklar nashrlari",
+      "Lex.uz elektron huquqiy bazasi"
+    ],
+    "answer": "Lex.uz elektron huquqiy bazasi"
+  },
+  {
+    "q": "Normativ hujjat kartochkasida qaysi ko'rsatkichlar majburiy ravishda qayd etilishi lozim?",
+    "options": [
+      "Raqam, qabul sanasi va tahriri",
+      "Muallif maoshi va kitob sahifa soni",
+      "Bosmaxona nomi va qog'oz navi turi",
+      "Kitob narxi va uning nashr etilgan"
+    ],
+    "answer": "Raqam, qabul sanasi va tahriri"
+  },
+  {
+    "q": "Talaba yer ajratish bo'yicha eski darslikdagi qoidani amaldagi norma bilan taqqoslaganda nimaga tayanadi?",
+    "options": [
+      "Darslik muallifining unvon va",
+      "O'qituvchining og'zaki ko'rsatmalariga",
+      "Kutubxona muhrining mavjudligiga",
+      "Hujjatning kuchga kirish sanasiga"
+    ],
+    "answer": "Hujjatning kuchga kirish sanasiga"
+  },
+  {
+    "q": "Yer balansini yuritishda hisob xatosiga yo'l qo'ymaslik uchun qaysi mezonlar alohida yuritiladi?",
+    "options": [
+      "Toifa, foydalanish turi va maydon",
+      "Soliq kodi va bank rekviziti hisobi",
+      "Ekin turi va traktor markasi raqami",
+      "Bino rangi va devor balandligi"
+    ],
+    "answer": "Toifa, foydalanish turi va maydon"
+  },
+  {
+    "q": "Fermer xo'jaligi dalasi yer fondi hisobotida qanday tartibda ko'rsatilishi lozim?",
+    "options": [
+      "Har bir ekin turi bo'yicha turdagi",
+      "Soliq va kadastrda ikki marta takroran",
+      "Tegishli toifa doirasida bir marta",
+      "Tuman va viloyatda takroriy holda"
+    ],
+    "answer": "Tegishli toifa doirasida bir marta"
+  },
+  {
+    "q": "O'zbekiston Respublikasi Yer kodeksiga muvofiq respublika yer fondi nechta toifaga bo'linadi?",
+    "options": [
+      "Besh xil hududiy toifalarga bo'linadi",
+      "O'n ikkita maxsus toifalarga bo'linadi",
+      "Sakkizta rasmiy toifaga bo'linadi",
+      "Oltita tarmoq toifalariga bo'linadi"
+    ],
+    "answer": "Sakkizta rasmiy toifaga bo'linadi"
+  },
+  {
+    "q": "Kanalning suv fondiga mansubligi va uning yonidagi dalaning rejimi qanday tekshiriladi?",
+    "options": [
+      "Yerlar suv fondiga o'tkaziladi",
+      "Yerlar qishloq xo'jaligiga beriladi",
+      "Ikkala yer ham zaxiraga olib qo'yiladi",
+      "Har bir toifa rejimi alohida tekshiriladi"
+    ],
+    "answer": "Har bir toifa rejimi alohida tekshiriladi"
+  },
+  {
+    "q": "Logistika markazini joylashtirish uchun yer tanlanganda qaysi tamoyilga amal qilinadi?",
+    "options": [
+      "Eng unumdor sug'oriladigan paxtazor yeri",
+      "Unumdor emas, transportga yaqin maydon",
+      "O'rmon fondidagi davlat qo'riqxonasi yeri",
+      "Daryo o'zanidagi suv muhofaza zonalari"
+    ],
+    "answer": "Unumdor emas, transportga yaqin maydon"
+  },
+  {
+    "q": "Tarmoqlararo yer taqsimotida iqtisodiy foyda qaysi omillardan ustun qo'yilmaydi?",
+    "options": [
+      "Qonuniy va ekologik cheklovlardan",
+      "Tadbirkorning shaxsiy va xususiy",
+      "Korxona rahbarining buyruq turdagi",
+      "Qurilish materiallarining joriy"
+    ],
+    "answer": "Qonuniy va ekologik cheklovlardan"
+  },
+  {
+    "q": "O'n ming gektar hududda sanoat yerlari 500 ga dan 600 ga ga oshsa nisbiy o'sish qancha?",
+    "options": [
+      "Yigirma foiz nisbiy o'sishni tashkil etadi",
+      "Bir foiz nuqtasini tashkil etadi haqiqatda",
+      "O'n foizni miqdoran tashkil etadi nisbatan",
+      "Ellik foizni tashkil etadi umumiy hisobida"
+    ],
+    "answer": "Yigirma foiz nisbiy o'sishni tashkil etadi"
+  },
+  {
+    "q": "O'n ming gektar hududda sanoat yerlari ulushi 5 foizdan 6 foizga ko'tarilsa ulushdagi o'zgarish qancha?",
+    "options": [
+      "Yigirma foiz punktini tashkil etadi",
+      "O'n foiz punktini tashkil etadi aniq",
+      "Nol nuqta bir foizni tashkil etadi",
+      "Bir foiz punktini tashkil etadi"
+    ],
+    "answer": "Bir foiz punktini tashkil etadi"
+  },
+  {
+    "q": "Shartli 2000 ga xo'jalikda 1200 ga ekinzor va 300 ga bog' bo'lsa ekinzor ulushi qancha?",
+    "options": [
+      "O'n besh foizni tashkil etadi",
+      "Oltmish foizni tashkil etadi",
+      "Yigirma foizni tashkil etadi",
+      "Ellik foizni tashkil etadi"
+    ],
+    "answer": "Oltmish foizni tashkil etadi"
+  },
+  {
+    "q": "Qishloq xo'jaligi yerlarida ekin turining o'zgarishi yerning huquqiy toifasiga qanday ta'sir qiladi?",
+    "options": [
+      "Toifani sanoat yeriga o'tkazib",
+      "Davr davomidagi kirim maydoni",
+      "Toifani avtomatik o'zgartirmaydi",
+      "Toifani o'rmon fondiga o'tkazib"
+    ],
+    "answer": "Toifani avtomatik o'zgartirmaydi"
+  },
+  {
+    "q": "Yuz gektar sanoat zonasida 45 ga ishlab chiqarish va 20 ga ombor bo'lsa ombor ulushi qancha?",
+    "options": [
+      "Yigirma foiz omborxona ulushini tashkil etadi",
+      "Qirq besh foizni tashkil etadi umumiy hisobda",
+      "O'n besh foizni tashkil etadi nisbatan hisobda",
+      "Oltmish foizni tashkil etadi jami hisobda"
+    ],
+    "answer": "Yigirma foiz omborxona ulushini tashkil etadi"
+  },
+  {
+    "q": "Korxona uchastkasidagi yuk mashinalari harakati uchun ajratilgan yo'lak qanday hisoblanadi?",
+    "options": [
+      "Ishlab chiqarish binosiga qo'shib",
+      "Yo'l maydoni sifatida alohida",
+      "Omborxona maydoniga kiritilib",
+      "Yashil zonaga qo'shib hisoblanadi"
+    ],
+    "answer": "Yo'l maydoni sifatida alohida"
+  },
+  {
+    "q": "Boshlang'ich maydon 1000 ga, kirim 20 ga va chiqim 15 ga bo'lsa yakuniy qoldiq qancha?",
+    "options": [
+      "Ming besh gektarni tashkil etadi",
+      "Ming yigirma gektarni tashkil etadi",
+      "To'qqiz yuz sakson besh gektar",
+      "Ming o'n besh gektarni tashkil etadi"
+    ],
+    "answer": "Ming besh gektarni tashkil etadi"
+  },
+  {
+    "q": "Yer balansi tenglamasi S1 = S0 + K - Ch da Ch harfi qaysi ko'rsatkichni ifodalaydi?",
+    "options": [
+      "Davr boshidagi boshlang'ich qoldiqni",
+      "Davr davomidagi kirim maydonini aniq",
+      "Inventarizatsiya xatolik darajasini",
+      "Tegishli davrdagi chiqim maydonini"
+    ],
+    "answer": "Tegishli davrdagi chiqim maydonini"
+  },
+  {
+    "q": "Besh gektar dalaning hosildorligi 4 t/ga bo'lsa uni konversiya qilishda yo'qotish qancha?",
+    "options": [
+      "To'rt tonna yillik mahsulot",
+      "Besh tonna yillik mahsulot",
+      "Yigirma tonna yillik mahsulot",
+      "Qirq tonna yillik mahsulot"
+    ],
+    "answer": "Yigirma tonna yillik mahsulot"
+  },
+  {
+    "q": "Yer konversiyasi loyihasida muqobil xarajatni baholashda qaysi omillar taqqoslanadi?",
+    "options": [
+      "Soliq imtiyozi va jarima summalari",
+      "Ishchilar maoshi va kiyim xarajatlari",
+      "Qurilish materiallari transport narxlari",
+      "Yo'qotiladigan hosil va infratuzilma"
+    ],
+    "answer": "Yo'qotiladigan hosil va infratuzilma"
+  },
+  {
+    "q": "GAT dasturida yer poligonlari maydonini hisoblashdan oldin qanday texnik amal bajariladi?",
+    "options": [
+      "Xarita rangi qizilga o'zgartirib olinadi",
+      "Atribut jadvali o'chirib tashlanadi darhol",
+      "Proyeksiya va topologiya tekshiriladi",
+      "Poligonlar avtomatik birlashtirib qo'yiladi"
+    ],
+    "answer": "Proyeksiya va topologiya tekshiriladi"
+  },
+  {
+    "q": "Geografik graduslarda berilgan ko'rsatkichlarni tekislik usulida hisoblash qanday oqibat beradi?",
+    "options": [
+      "Maydon aniqligi ikki baravar oshadi",
+      "Hisobda jiddiy xatolik kelib chiqadi",
+      "GAT dasturi avtomatik to'xtaydi darhol",
+      "Atribut ma'lumotlari o'chib ketadi"
+    ],
+    "answer": "Hisobda jiddiy xatolik kelib chiqadi"
+  },
+  {
+    "q": "Suv vazni 0.5, iqtisodiy 0.3, ijtimoiy 0.2 va ballar 4, 3, 5 bo'lsa yig'ma baho qancha?",
+    "options": [
+      "To'rt nuqta nol ballga teng",
+      "Uch nuqta besh ballga teng",
+      "Uch nuqta to'qqiz ballga teng",
+      "Besh nuqta nol ballga teng"
+    ],
+    "answer": "Uch nuqta to'qqiz ballga teng"
+  },
+  {
+    "q": "Optimal yer taqsimotida ssenariylarni baholashning asosiy maqsadi nimadan iborat?",
+    "options": [
+      "Tegishli tarmoqlarga teng yerlar ajratish",
+      "Sanoat yerlarini maksimumga yetkazib olish",
+      "Cheklovlar ichida umumiy manfaatni oshirish",
+      "Qishloq xo'jaligini yo'qqa chiqarish tubdan"
+    ],
+    "answer": "Cheklovlar ichida umumiy manfaatni oshirish"
+  },
+  {
+    "q": "Ssenariylar bahosida mezon ballari va vaznlar o'zgarganda qanday qo'shimcha tahlil o'tkaziladi?",
+    "options": [
+      "Sezgirlik tahlili o'tkaziladi",
+      "Moliya auditi tekshiruvi",
+      "Geodezik o'lchov qayta amalga",
+      "Koordinata tizimi bo'yicha xulosa"
+    ],
+    "answer": "Sezgirlik tahlili o'tkaziladi"
+  },
+  {
+    "q": "Hududiy boshqaruvda gorizontal aloqa qaysi organlar o'rtasidagi munosabatni bildiradi?",
+    "options": [
+      "Faqat bitta tuman kesimida",
+      "Sud va prokuratura turdagi",
+      "Tarmoq organlari hamkorligini",
+      "Fuqaro va tadbirkor aloqalarini"
+    ],
+    "answer": "Tarmoq organlari hamkorligini"
+  },
+  {
+    "q": "Tuman darajasidagi yer ma'lumotlari viloyatda umumlashtirilishidan oldin qanday chora ko'riladi?",
+    "options": [
+      "Ma'lumotlar qayta tekshiriladi",
+      "Darhol matbuotda e'lon qilib",
+      "Toshkentga tasdiqlashga yuboriladi",
+      "Soliq bazasiga kiritib qo'yiladi"
+    ],
+    "answer": "Ma'lumotlar qayta tekshiriladi"
+  },
+  {
+    "q": "Qurigan Orol dengizi tubida ekologik holatni yaxshilash uchun qanday amaliy chora qo'llaniladi?",
+    "options": [
+      "Sanoat chiqindixonalari barpo etiladi",
+      "Mahalliy himoya o'simliklari ekiladi",
+      "Telefon audioyozuvida qoladi",
+      "Chuqur kanallar qazib tashlanadi darhol"
+    ],
+    "answer": "Mahalliy himoya o'simliklari ekiladi"
+  },
+  {
+    "q": "Orolbo'yi hududida yer resurslarini tiklash samaradorligi qaysi ko'rsatkich bilan o'lchanadi?",
+    "options": [
+      "Ekilgan urug'ning umumiy og'irlik hajmi",
+      "O'simlikning saqlanib qolishi bilan",
+      "Sarflangan yonilg'i miqdorlari bilan",
+      "Hujjatga qo'yilgan muhrlar soni bilan"
+    ],
+    "answer": "O'simlikning saqlanib qolishi bilan"
+  },
+  {
+    "q": "Farg'ona vodiysi va Navoiy viloyatlari yer resurslarini boshqarishda qaysi omil bilan farqlanadi?",
+    "options": [
+      "Aholi zichligi va cho'l maydonlari",
+      "Soliq stavkasi va pul birliklari",
+      "Hukumat binolari va qavatlari soni",
+      "Lex.uz bazasidagi qonunlar soni bilan"
+    ],
+    "answer": "Aholi zichligi va cho'l maydonlari"
+  },
+  {
+    "q": "Viloyatlar bo'yicha yer resurslarini taqqoslashda qaysi ko'rsatkich bevosita ishlatiladi?",
+    "options": [
+      "Viloyat hokimining ish staji yillari",
+      "Avtomobillar va yo'llar soni",
+      "Elektr stansiyalari quvvat hajmi",
+      "Aholi va suvning gektarga nisbati"
+    ],
+    "answer": "Aholi va suvning gektarga nisbati"
+  },
+  {
+    "q": "Shartli 50 ga dala konturida 15 ga kuchli sho'rlangan bo'lsa muammoli ulush qancha?",
+    "options": [
+      "Ellik foizni tashkil etadi hisobda aytilganda",
+      "Oltmish foizni tashkil etadi jami aytilganda",
+      "O'n besh foizni tashkil etadi hisobda aytilganda",
+      "O'ttiz foiz muammoli maydon ulushini tashkil etadi"
+    ],
+    "answer": "O'ttiz foiz muammoli maydon ulushini tashkil etadi"
+  },
+  {
+    "q": "Buxoro viloyati Olot va Qorako'l tumanlarida monitoring o'tkazishda qaysi xususiyat ajratiladi?",
+    "options": [
+      "Soliq va jarima undirish tartiblari",
+      "Dala va yaylov kuzatuvi usullari",
+      "Aholi pasportini tekshirish usullari",
+      "Bino qurilishini nazorat qilish"
+    ],
+    "answer": "Dala va yaylov kuzatuvi usullari"
+  },
+  {
+    "q": "Tuman yer balansida toifalar bo'yicha jami maydon qaysi ko'rsatkichga mos kelishi kerak?",
+    "options": [
+      "Tegishli qishloq xo'jaligi yerlariga",
+      "Ma'muriy hudud umumiy maydoniga",
+      "Sanoat korxonalari maydoniga teng",
+      "Aholi punktlari umumiy maydoniga"
+    ],
+    "answer": "Ma'muriy hudud umumiy maydoniga"
+  },
+  {
+    "q": "Mahalla chegarasi o'zgarganda eski va yangi tuman balansini solishtirishdan oldin nima qilinadi?",
+    "options": [
+      "Eski balans darhol yoqib yuboriladi",
+      "Eski ko'rsatkichlar o'zgarishsiz",
+      "Kadastr raqamlari bekor qilinadi",
+      "Qayta hisoblash amalga oshiriladi"
+    ],
+    "answer": "Qayta hisoblash amalga oshiriladi"
+  },
+  {
+    "q": "Chekka mahalla uchun yangi maktab o'rni tanlanganda qaysi amaliy mezonlar hisobga olinadi?",
+    "options": [
+      "Yerning bozor narxi va soliq",
+      "Batafsil loyiha respublikaga tegishli",
+      "Piyoda masofa va xavfsiz yo'l",
+      "Yaqin o'rtadagi bozor masofasi"
+    ],
+    "answer": "Piyoda masofa va xavfsiz yo'l"
+  },
+  {
+    "q": "Ijtimoiy infratuzilma loyihasi uchun yer tanlashda qaysi ko'rsatkichlar birgalikda o'rganiladi?",
+    "options": [
+      "Xizmat radiusi va aholi qamrovi",
+      "Soliq summasi va jarima bali",
+      "Bino rangi va devor balandlik",
+      "Avtomobillar va garajlar soni"
+    ],
+    "answer": "Xizmat radiusi va aholi qamrovi"
+  },
+  {
+    "q": "Peshku tumanida cho'l yaylovlari ekologik monitoringida qanday uslubiy xatoga yo'l qo'yilmasligi kerak?",
+    "options": [
+      "Kosmik tasvirdan foydalanish usuli",
+      "Quruq va nam mavsumni aralashtirish",
+      "Dala kuzatuvlarini o'tkazish amaliyoti",
+      "O'simlik qoplamini o'lchash ishlari"
+    ],
+    "answer": "Quruq va nam mavsumni aralashtirish"
+  },
+  {
+    "q": "Hududiy ekologik monitoring o'tkazishda bir martalik kosmik tasvir asosida qanday xulosa qilinmaydi?",
+    "options": [
+      "Degradatsiya sababi bo'yicha xulosa",
+      "Yuz kvadrat metr bo'ladi",
+      "Tasvir pikseli bo'yicha xulosa berish",
+      "Koordinata tizimi bo mezoniy xulosa"
+    ],
+    "answer": "Degradatsiya sababi bo'yicha xulosa"
+  },
+  {
+    "q": "Bir nechta tuman orqali o'tuvchi kollektorni ta'mirlashda qanday rejalashtirish yondashuvi zarur?",
+    "options": [
+      "Yer maydoni hisoblanib yuritiladi",
+      "Yer maydonigina hisoblanib yuritiladi",
+      "Butun kollektor tizimi bo'yicha",
+      "Bino devori o'lchanib yuritiladi"
+    ],
+    "answer": "Butun kollektor tizimi bo'yicha"
+  },
+  {
+    "q": "Hududlararo hamkorlikda suv va yo'l tizimlarini rejalashtirishda nimaga e'tibor beriladi?",
+    "options": [
+      "Tumanlar o'rtasida devor qurishga qaror",
+      "Suv oqimini to'siq bilan berkitishga",
+      "Soliq stavkalarini tenglashtirishga qaror",
+      "Ma'muriy chegara tabiiy chegara emas"
+    ],
+    "answer": "Ma'muriy chegara tabiiy chegara emas"
+  },
+  {
+    "q": "Yaylovga kirish yo'li bo'yicha kelishmovchilik kelib chiqqanda qaysi holat birinchi o'rganiladi?",
+    "options": [
+      "Tomonlarning moliyaviy ahvol darajasi",
+      "Qaysi taraf birinchi murojaat qilgani",
+      "Mavjud huquq va foydalanish ehtiyoji",
+      "Mahalla raisining shaxsiy fikrlari"
+    ],
+    "answer": "Mavjud huquq va foydalanish ehtiyoji"
+  },
+  {
+    "q": "Mahalliy muhokamalarda tushgan takliflar va e'tirozlar qanday rasmiylashtirilishi lozim?",
+    "options": [
+      "Yozma hujjatlashtirilishi lozim",
+      "Og'zaki eshitib unutilishi kerak",
+      "Daraxtning yog'och narxiga bog'liq",
+      "Televideniyeda efirga uzatiladi"
+    ],
+    "answer": "Yozma hujjatlashtirilishi lozim"
+  },
+  {
+    "q": "Sakson gektar muammoli maydondan 20 gektari tiklansa dastur qamrovi necha foiz bo'ladi?",
+    "options": [
+      "Ellik foizni tashkil etadi hisobda",
+      "Yigirma besh foizni tashkil etadi",
+      "O'n foizni tashkil etadi miqdoran",
+      "Oltmish foizni tashkil etadi jami"
+    ],
+    "answer": "Yigirma besh foizni tashkil etadi"
+  },
+  {
+    "q": "Hududiy samaradorlik dasturi natijasini tasdiqlash uchun qanday qo'shimcha chora ko'riladi?",
+    "options": [
+      "Dastur muddati darhol uzaytiriladi tezda",
+      "Mahalla raisining tushuntirish xati",
+      "Tuproq tahlili va kuzatuv o'tkaziladi",
+      "Yangi soliq imtiyozi beriladi darhol"
+    ],
+    "answer": "Tuproq tahlili va kuzatuv o'tkaziladi"
+  },
+  {
+    "q": "Hududiy samaradorlik dasturida bajarilgan ish hajmi bilan yakuniy ta'sir o'rtasida qanday farq bor?",
+    "options": [
+      "Ikkala ko'rsatkich aynan bir xil miqdor",
+      "Ish hajmi real natijani isbotlamaydi",
+      "Kvadrat va uchburchak shakli",
+      "Natija asosan qog'ozda ko'rsatiladi xolos"
+    ],
+    "answer": "Ish hajmi real natijani isbotlamaydi"
+  },
+  {
+    "q": "Shahar yerlaridan foydalanishda qaysi fazoviy yo'nalish alohida ahamiyat kasb etadi?",
+    "options": [
+      "Gorizontal cho'zilish yo'nalishi",
+      "Doiraviy kengayish yo'nalishlari",
+      "Tashqi chegaraviy o'sish yo'nalishi",
+      "Vertikal foydalanish yo'nalishi"
+    ],
+    "answer": "Vertikal foydalanish yo'nalishi"
+  },
+  {
+    "q": "Buxoro shahar markazidagi va chekkasidagi yer uchastkalari qiymati nimaga bog'liq?",
+    "options": [
+      "Shahar hokimining qaror matni",
+      "Binolarning tashqi fasad rangi",
+      "G'alla va paxta hosildorlik",
+      "Joylashuv va kommunikatsiyaga"
+    ],
+    "answer": "Joylashuv va kommunikatsiyaga"
+  },
+  {
+    "q": "Bosh reja bilan batafsil rejalashtirish loyihasi o'rtasidagi asosiy farq nimada?",
+    "options": [
+      "Poydevor rangi sinchiklab tekshiriladi",
+      "Batafsil loyiha tegishli respublikaga",
+      "Bosh reja uzoq istiqbolni ifodalaydi",
+      "Bosh reja xaritasiz yoziladigan hujjat"
+    ],
+    "answer": "Bosh reja uzoq istiqbolni ifodalaydi"
+  },
+  {
+    "q": "Yangi turar joy massivi rejalashtirilganda muhandislik tarmoqlaridan qaysi quvvat hisoblanadi?",
+    "options": [
+      "Ekin sug'orish kanali quvvati",
+      "Traktor va kombaynlar soni",
+      "Yaylov suv qudug'i sarfi miqdori",
+      "Kanalizatsiya va suv quvvati"
+    ],
+    "answer": "Kanalizatsiya va suv quvvati"
+  },
+  {
+    "q": "Turar joy zonasi yaqinida shovqinli korxona joylashtirishda qanday cheklov qo'yiladi?",
+    "options": [
+      "Soliqni uch baravar oshirish chora",
+      "Sanitariya va bufer zonasi qo'yiladi",
+      "Bino qavatini o'ntaga yetkazish talabi",
+      "Ish vaqtini kechasi qilish tartibi"
+    ],
+    "answer": "Sanitariya va bufer zonasi qo'yiladi"
+  },
+  {
+    "q": "Shahar hududida funksional zonalash tushunchasi bilan qaysi tushuncha tenglashtirilmaydi?",
+    "options": [
+      "Bino qavatlarining umumiy",
+      "Uchastkaning kadastr raqami",
+      "Yer fondi huquqiy toifasi",
+      "Ko'chaning kengligi turdagi"
+    ],
+    "answer": "Yer fondi huquqiy toifasi"
+  },
+  {
+    "q": "Sakson yuz m2 uchastkaning 120 m2 qismi yo'l koridoriga tushsa kesishma foizi qancha?",
+    "options": [
+      "Yigirma foizni tashkil etadi",
+      "O'n besh foizni tashkil etadi",
+      "O'n foizni tashkil etadi miqdoran",
+      "Ellik foizni tashkil etadi jami"
+    ],
+    "answer": "O'n besh foizni tashkil etadi"
+  },
+  {
+    "q": "Qizil chiziqlar shaharsozlik hujjatlarida qaysi hududlar chegarasini belgilaydi?",
+    "options": [
+      "Xususiy hovlilar va uylar",
+      "Ko'cha va jamoat hududlarini",
+      "Qishloq xo'jaligi ekinzorlari",
+      "O'rmon va davlat qo'riqxonalari"
+    ],
+    "answer": "Ko'cha va jamoat hududlarini"
+  },
+  {
+    "q": "Bino izi 200 m2 va 3 qavatning har biri 180 m2 bo'lsa jami qavat maydoni qancha?",
+    "options": [
+      "Olti yuz kvadrat metr hajmi",
+      "Ikki yuz kvadrat metr hajmi",
+      "Uch yuz oltmish kvadrat metr",
+      "Besh yuz qirq kvadrat metr"
+    ],
+    "answer": "Besh yuz qirq kvadrat metr"
+  },
+  {
+    "q": "Shahar kadastrida ko'p qavatli bino konturi va uning yer uchastkasi qanday yuritiladi?",
+    "options": [
+      "Bitta umumiy raqamda qo'shib yuritiladi",
+      "Fuqarolarga jarima solib chiqish",
+      "Alohida obyekt sifatida yuritiladi",
+      "Tadbirkorlar faoliyatini to'xtatish"
+    ],
+    "answer": "Alohida obyekt sifatida yuritiladi"
+  },
+  {
+    "q": "Ming m2 yerda 300 m2 bino izi va 900 m2 jami qavat maydoni bo'lsa qoplama foizi qancha?",
+    "options": [
+      "To'qson foizni tashkil etadi hisobda aytilganda",
+      "Jarima kvitansiyasidir va hujjat",
+      "Ellik foizni tashkil etadi jami hisobida",
+      "O'ttiz foiz bino qoplama ulushini tashkil etadi"
+    ],
+    "answer": "O'ttiz foiz bino qoplama ulushini tashkil etadi"
+  },
+  {
+    "q": "Ming m2 yerda 300 m2 bino izi va 900 m2 jami qavat bo'lsa qavat maydoni nisbati qancha?",
+    "options": [
+      "Bir nuqta beshga teng",
+      "Uch nuqta nolga teng bo'ladi",
+      "Nol nuqta uchga teng bo'ladi",
+      "Nol nuqta to'qqizga teng"
+    ],
+    "answer": "Nol nuqta to'qqizga teng"
+  },
+  {
+    "q": "Shartli mahallada 2 ga yashil maydon va 2500 aholi bo'lsa bir kishiga qancha to'g'ri keladi?",
+    "options": [
+      "O'n kvadrat metr to'g'ri keladi hisobda",
+      "Sakkiz kvadrat metr to'g'ri keladi",
+      "Nol nuqta ikki kvadrat metr to'g'ri",
+      "Yigirma kvadrat metr to'g'ri keladi"
+    ],
+    "answer": "Sakkiz kvadrat metr to'g'ri keladi"
+  },
+  {
+    "q": "Buxoro shahrida yashil hududlarni rejalashtirishda o'simlik tanlovi nimaga bog'lanadi?",
+    "options": [
+      "Daraxtning yog'och narxiga va",
+      "Suv tejamkorligi va iqlimga",
+      "Bino fasadining rangiga va",
+      "Ko'chaning avtomobil soniga va"
+    ],
+    "answer": "Suv tejamkorligi va iqlimga"
+  },
+  {
+    "q": "Buxoroning tarixiy qismida yangi bino loyihalashda qaysi asosiy cheklov o'rganiladi?",
+    "options": [
+      "Qurilish balandligi va me'morchilik",
+      "Ekin ekish va sug'orish suv manbasi",
+      "Traktor harakati va yo'laklar o'lchami",
+      "Chiqindi hajmi va konteynerlar soni"
+    ],
+    "answer": "Qurilish balandligi va me'morchilik"
+  },
+  {
+    "q": "Madaniy meros muhofaza zonasida qurilish qilish uchun qanday hujjat talab etiladi?",
+    "options": [
+      "Oddiy yog'och metr asbobi",
+      "Tadbirkorning shaxsiy kafolat xati",
+      "Qo'shnilarning og'zaki roziligi",
+      "Rasmiy ruxsat va maxsus xulosa"
+    ],
+    "answer": "Rasmiy ruxsat va maxsus xulosa"
+  },
+  {
+    "q": "Shahar GAT tarmoq modelida yo'l kesishmalari va yo'l bo'laklari qanday ifodalanadi?",
+    "options": [
+      "Tugun va qirra sifatida",
+      "Nuqta va doira sifatida",
+      "Kvadrat va uchburchak",
+      "Poligon va chiziq sifatida"
+    ],
+    "answer": "Tugun va qirra sifatida"
+  },
+  {
+    "q": "Maktabga to'g'ri chiziqda 400 m bo'lgan masofa amalda to'siqlar sababli qancha bo'lishi mumkin?",
+    "options": [
+      "Sakkiz yuz metr bo'lishi mumkin",
+      "Ikki yuz metr bo'lishi mumkin amalda",
+      "To'rt yuz metr aniq qoladi o'zgarmay",
+      "Uch kilometrga yetishi mumkin doim"
+    ],
+    "answer": "Sakkiz yuz metr bo'lishi mumkin"
+  },
+  {
+    "q": "Shahar kengayishi va ichki zichlashtirish ssenariylarini taqqoslashda nima baholanadi?",
+    "options": [
+      "Yerning maydoni o'lchami bilan",
+      "Infratuzilma va ekologik xarajat",
+      "Egasining yoshi va staji bilan",
+      "Yer solig'i summasi bilan"
+    ],
+    "answer": "Infratuzilma va ekologik xarajat"
+  },
+  {
+    "q": "Sobiq sanoat korxonasi maydonini qayta rivojlantirishdan oldin qanday tekshiruv o'tkaziladi?",
+    "options": [
+      "Poydevor rangi tekshiriladi",
+      "Tuproq ifloslanishi tekshiriladi",
+      "Derazalar soni hisoblab chiqiladi",
+      "Tom kassetasi tekshiriladi sinchiklab"
+    ],
+    "answer": "Tuproq ifloslanishi tekshiriladi"
+  },
+  {
+    "q": "Shahar ichki hududlarini zichlashtirishda qaysi jamoat xizmatlari quvvati hisobga olinadi?",
+    "options": [
+      "Dehqon bozori va mol bozori",
+      "Avtoservis va yonilg'i quyish",
+      "Choyxona va restoranlar soni",
+      "Maktab, bog'cha va tibbiyot"
+    ],
+    "answer": "Maktab, bog'cha va tibbiyot"
+  },
+  {
+    "q": "Davlat yer nazoratini amalga oshirishda qaysi uchta asosiy savolga javob topiladi?",
+    "options": [
+      "Qancha turadi, soliq va",
+      "Nima bo'lgan, norma va organ",
+      "Kim yashaydi, oila va fuqarolar",
+      "Qachon qurilgan, usta va"
+    ],
+    "answer": "Nima bo'lgan, norma va organ"
+  },
+  {
+    "q": "Kosmik tasvirda yangi bino konturi aniqlanganda darhol qanday amaliy chora ko'riladi?",
+    "options": [
+      "Bino shu kuniyoq buzib tashlanadi",
+      "Egasiga darhol jarima solinadi joyida",
+      "Yer uchastkasi musodara qilib olinadi",
+      "Hujjatlar va vakolat tekshiriladi"
+    ],
+    "answer": "Hujjatlar va vakolat tekshiriladi"
+  },
+  {
+    "q": "Nazoratda xavfga asoslangan yondashuvni qo'llashdan asosiy maqsad nimadan iborat?",
+    "options": [
+      "Resurslarni muhim holatga qaratish",
+      "Qog'ozdagi hisobotga ishoniladi",
+      "Tekshiruvlar sonini yuz marta oshirish",
+      "Tadbirkorlar faoliyatini to'xtatib"
+    ],
+    "answer": "Resurslarni muhim holatga qaratish"
+  },
+  {
+    "q": "Nazorat obyektiga berilgan xavf balli huquqiy jihatdan qanday ma'noni anglatadi?",
+    "options": [
+      "Xavf balli sud hukmi hisoblanadi",
+      "Xavf balli jarima kvitansiyasidir",
+      "Xavf balli yerni olib qo'yish",
+      "Xavf balli aybdorlik isboti emas"
+    ],
+    "answer": "Xavf balli aybdorlik isboti emas"
+  },
+  {
+    "q": "Shartli 500 m2 uchastkada 15 m2 tafovut topilsa egallangan maydon ulushi qancha?",
+    "options": [
+      "O'n foizni tashkil etadi",
+      "Ellik foizni tashkil etadi",
+      "Yigirma foizni tashkil etadi",
+      "Uch foizni tashkil etadi"
+    ],
+    "answer": "Uch foizni tashkil etadi"
+  },
+  {
+    "q": "Qo'shni uchastkalar o'rtasidagi devor siljishini aniqlashda qaysi zamonaviy asbob ishlatiladi?",
+    "options": [
+      "Oddiy yog'och metr va turdagi",
+      "Barometr va termometr asboblari",
+      "GNSS geodezik o'lchov asbobi",
+      "Mikroskop va laboratoriya"
+    ],
+    "answer": "GNSS geodezik o'lchov asbobi"
+  },
+  {
+    "q": "Qishloq xo'jaligi yerida yordamchi xizmat inshooti qurilishi qanday baholanadi?",
+    "options": [
+      "Noqonuniy qurilish deb topiladi darhol",
+      "Sanoat yeriga avtomatik o'tib qoladi",
+      "Yerga bo'lgan huquq bekor qilinadi",
+      "Loyiha va norma bo'yicha baholanadi"
+    ],
+    "answer": "Loyiha va norma bo'yicha baholanadi"
+  },
+  {
+    "q": "Yer uchastkasining vaqtincha bo'sh turishi va noqonuniy maqsad o'zgarishi qanday farqlanadi?",
+    "options": [
+      "Tadbirkor zimmasiga yuklatiladi",
+      "Fuqaro javobgar bo'ladi ishlarda",
+      "Huquqiy rejim va faoliyat turi bilan",
+      "Bitta xodimga yuklatiladi"
+    ],
+    "answer": "Huquqiy rejim va faoliyat turi bilan"
+  },
+  {
+    "q": "O'n metr pikselli sun'iy yo'ldosh tasvirida bir piksel yerda qancha maydonni egallaydi?",
+    "options": [
+      "Yuz kvadrat metr maydonni",
+      "O'n kvadrat metr maydonni",
+      "Ming kvadrat metr maydonni",
+      "Bir kvadrat metr maydonni"
+    ],
+    "answer": "Yuz kvadrat metr maydonni"
+  },
+  {
+    "q": "Kichik bino va ingichka chegara buzilishini aniqlash uchun qanday tasvir talab etiladi?",
+    "options": [
+      "Yuqori aniqlikdagi ortofoto",
+      "Past aniqlikdagi xarita tasviri",
+      "Qog'ozdagi chizilgan sxema",
+      "Oddiy qo'l telefon fotosurati"
+    ],
+    "answer": "Yuqori aniqlikdagi ortofoto"
+  },
+  {
+    "q": "Dala tekshiruvi o'tkazilganda o'lchov jurnaliga qaysi ma'lumotlar kiritilishi majburiy?",
+    "options": [
+      "Ob-havo va shamol tezligi",
+      "Tadbirkorning oilaviy a'zolari soni",
+      "Inspektorning maoshi va unvoni",
+      "Asbob turi, sana va koordinata"
+    ],
+    "answer": "Asbob turi, sana va koordinata"
+  },
+  {
+    "q": "Dala tekshiruvida olingan fotosuratlar dalil sifatida isbotiy kuchga ega bo'lishi uchun nima qilinadi?",
+    "options": [
+      "Rasm rangli qilib qog'ozga bosiladi",
+      "Fotosurat ramkaga solib qo'yiladi",
+      "Joylashuv va vaqt bilan bog'lanadi",
+      "Fotosurat ijtimoiy tarmoqqa qo'yiladi"
+    ],
+    "answer": "Joylashuv va vaqt bilan bog'lanadi"
+  },
+  {
+    "q": "Sanoat korxonasi atrofida tuproq ifloslanishini aniqlash uchun qanday namunalar olinadi?",
+    "options": [
+      "Tadbirkor xohishini bajaradi",
+      "Soliq to'lanishini rasmiy etadi",
+      "Nazorat va fon namunalari",
+      "Arzon yer bo'lishi shartini"
+    ],
+    "answer": "Nazorat va fon namunalari"
+  },
+  {
+    "q": "Tuproq namunasini olishda qaysi tabiiy ko'rsatkichlar hisobga olinishi lozim?",
+    "options": [
+      "Shamol, relyef va suv oqimi",
+      "Aholi soni va uylar qavati soni",
+      "Avtomobillar va yo'llar soni",
+      "Soliq stavkalari va narxlar"
+    ],
+    "answer": "Shamol, relyef va suv oqimi"
+  },
+  {
+    "q": "Yer qonunchiligi buzilishi bo'yicha chora qo'llashda zararni qoplash va jazo qanday munosabatda?",
+    "options": [
+      "Soliq undirish va jarima solish",
+      "Qurilish va poydevor kovlash",
+      "Ular alohida huquqiy tushunchalar",
+      "Ekin ekish va hosilni sotish"
+    ],
+    "answer": "Ular alohida huquqiy tushunchalar"
+  },
+  {
+    "q": "Yer nazorati inspektori huquqbuzarlik bo'yicha dalolatnoma tuzganda nimaga tayanadi?",
+    "options": [
+      "Shaxsiy xohish va taxminlarga tayanib",
+      "Tuman hokimining og'zaki ko'rsatmasiga",
+      "Aholi o'rtasidagi miqti gaplarga",
+      "Vakolat va tasdiqlangan dalillarga"
+    ],
+    "answer": "Vakolat va tasdiqlangan dalillarga"
+  },
+  {
+    "q": "Yer egasi nazorat organining geodezik o'lchov natijasiga e'tiroz bildirganda qanday huquqqa ega?",
+    "options": [
+      "Shartnomani darhol bekor qilishga",
+      "Mustaqil o'lchov taqdim etishga",
+      "Sudga murojaat qilishni taqiqlashga",
+      "Yerni boshqa shaxsga sotishga"
+    ],
+    "answer": "Mustaqil o'lchov taqdim etishga"
+  },
+  {
+    "q": "Yer nazorati bo'yicha fuqarolarning e'tirozlarini ko'rib chiqishda qanday tamoyilga amal qilinadi?",
+    "options": [
+      "Inspektor fikrini ustun qo'yish doim",
+      "Shikoyatni ko'rmasdan rad etish",
+      "Qurilish ruxsatnomalarini beradi",
+      "Dalillarni xolis ko'rib chiqish"
+    ],
+    "answer": "Dalillarni xolis ko'rib chiqish"
+  },
+  {
+    "q": "Qirqta aniqlangan qoidabuzarlikdan 30 tasi bartaraf etilgan bo'lsa ijro ulushi qancha?",
+    "options": [
+      "Yetmish besh foizni tashkil etadi",
+      "Ellik foizni tashkil etadi hisobda",
+      "Yuz foizni tashkil etadi tegishli",
+      "O'n besh foizni tashkil etadi miqdoran"
+    ],
+    "answer": "Yetmish besh foizni tashkil etadi"
+  },
+  {
+    "q": "Davlat yer nazorati faoliyati samaradorligi qaysi ko'rsatkich orqali xolis baholanadi?",
+    "options": [
+      "Soliq stavkalarini birga tuzadi",
+      "O'tkazilgan tekshiruvlar umumiy soni",
+      "Bartaraf etilgan zarar va sifat",
+      "Sud nizolarini birga ko'radi"
+    ],
+    "answer": "Bartaraf etilgan zarar va sifat"
+  },
+  {
+    "q": "Noqonuniy egallangan yerda binoni buzish va yerni tiklash qarori bajarilishi qanday tekshiriladi?",
+    "options": [
+      "Telefon orqali so'rab bilindi xolos",
+      "Qayta dala tekshiruvi o'tkaziladi",
+      "Qog'ozdagi hisobotga ishoniladi xolos",
+      "Soliq to'langani tekshiriladi xolos"
+    ],
+    "answer": "Qayta dala tekshiruvi o'tkaziladi"
+  },
+  {
+    "q": "Yer nazoratida profilaktika tadbirlari muvaffaqiyatli o'tkazilganda qaysi holat kuzatiladi?",
+    "options": [
+      "Takroriy huquqbuzarlik kamayadi",
+      "Jarima tushumi keskin ko'payadi",
+      "Sudga da'volar soni ortadi miqdoran",
+      "Soliq to'langan bank nomi"
+    ],
+    "answer": "Takroriy huquqbuzarlik kamayadi"
+  },
+  {
+    "q": "Yer resurslarini boshqarishda vakolatlar matritsasining tuzilishi qanday ko'rinishga ega?",
+    "options": [
+      "Satrlarda narxlar, ustunlarda binolar turi",
+      "Satrlarda fuqarolar, ustunlarda pasportlar",
+      "Satrlarda masalalar, ustunlarda organlar",
+      "Satrlarda ekinlar, ustunlarda traktorlar"
+    ],
+    "answer": "Satrlarda masalalar, ustunlarda organlar"
+  },
+  {
+    "q": "Fermerning yer chegarasi va sug'orish suvi bo'yicha murojaati qaysi organlarga tegishli?",
+    "options": [
+      "Tegishli tuman moliya bo'limiga",
+      "Kadastr va suv xo'jaligi organiga",
+      "Tegishli ichki ishlar boshqarmasiga",
+      "Flak va muhrlangan konvertlar"
+    ],
+    "answer": "Kadastr va suv xo'jaligi organiga"
+  },
+  {
+    "q": "Yer munosabatlarini tartibga soluvchi qonunlarni qabul qilish qaysi organning vakolati?",
+    "options": [
+      "Vazirlar Mahkamasi vakolatiga",
+      "Oliy Majlis vakolatiga kiradi",
+      "Kadastr agentligi vakolatiga",
+      "Tuman hokimligi vakolatiga kiradi"
+    ],
+    "answer": "Oliy Majlis vakolatiga kiradi"
+  },
+  {
+    "q": "Quyi darajadagi normativ-huquqiy hujjat bilan qonun o'rtasida ziddiyat bo'lsa qaysi biri qo'llanadi?",
+    "options": [
+      "Quyi darajadagi idoraviy hujjat",
+      "Mahalliy hokimning qaror matni",
+      "Yuqori yuridik kuchga ega qonun",
+      "Tadbirkor tanlagan qoida matni"
+    ],
+    "answer": "Yuqori yuridik kuchga ega qonun"
+  },
+  {
+    "q": "Vazirlar Mahkamasining yer resurslarini boshqarishdagi asosiy vazifasi nimadan iborat?",
+    "options": [
+      "Tadbirkor lizing kodi raqami",
+      "Davlat siyosati va hamkorlikni ta'minlash",
+      "Nizo bo'yicha sud hukmini chiqarish darhol",
+      "Kadastr raqamlarini qo'lda yozib chiqish"
+    ],
+    "answer": "Davlat siyosati va hamkorlikni ta'minlash"
+  },
+  {
+    "q": "Yer hisobi va elektron xizmatlarni yaxshilash idoralararo dasturida mas'uliyat qanday taqsimlanadi?",
+    "options": [
+      "Ma'lumot egasi va operator mas'uliyati",
+      "Mavjud mas'uliyat bir xodimga yuklanadi",
+      "Tadbirkor zimmasiga yuklatiladi tegishli",
+      "Fuqaro javobgar bo'ladi tegishli"
+    ],
+    "answer": "Ma'lumot egasi va operator mas'uliyati"
+  },
+  {
+    "q": "Viloyat va tuman hokimliklarining yer munosabatlaridagi vakolatlari qaysi hujjat bilan belgilanadi?",
+    "options": [
+      "Hokimning shaxsiy nizomi bilan",
+      "Tuman moliya bo'limi ko'rsatmasi",
+      "Yer kodeksi va maxsus qonunlar",
+      "Mahalla raisining bayonnomasi bilan"
+    ],
+    "answer": "Yer kodeksi va maxsus qonunlar"
+  },
+  {
+    "q": "Yangi jamoat infratuzilmasi uchun joy tanlashda mahalliy hokimlik qaysi talabni bajaradi?",
+    "options": [
+      "Arzon yer bo'lishi shartini bajaradi",
+      "Tadbirkor xohishini bajaradi tegishli",
+      "Soliq to'lanishini rasmiy qilish",
+      "Rejalashtirish va huquqiy tartibni"
+    ],
+    "answer": "Rejalashtirish va huquqiy tartibni"
+  },
+  {
+    "q": "Kadastr tizimi organlari yer va ko'chmas mulk bo'yicha qaysi asosiy ishlarni bajaradi?",
+    "options": [
+      "Geodeziya, kartografiya va kadastr",
+      "Soliq va bank hisob-kitoblari",
+      "Politsiya va harbiy hisoblar",
+      "Tibbiyot va sug'urta tizimi"
+    ],
+    "answer": "Geodeziya, kartografiya va kadastr"
+  },
+  {
+    "q": "Kadastr obyektining geografik joylashuvi va chegarasi qaysi hujjat orqali texnik tasdiqlanadi?",
+    "options": [
+      "Geodezik o'lchov va kadastr pasporti",
+      "Soliq kvitansiyasi va to'lov varaqasi",
+      "Fuqaro pasporti va ma'lumotnomasi nusxasi",
+      "Bank krediti shartnomasi matni nusxasi"
+    ],
+    "answer": "Geodezik o'lchov va kadastr pasporti"
+  },
+  {
+    "q": "Ko'chmas mulkka bo'lgan huquqlarni davlat ro'yxatidan o'tkazishning asosiy maqsadi nima?",
+    "options": [
+      "Yer narxini sun'iy ravishda oshirish uchun",
+      "Fuqarolardan qo'shimcha soliq olish uchun",
+      "Huquqiy aniqlik va himoyani ta'minlash",
+      "Sanoat korxonalarini yopib qo mezoniy"
+    ],
+    "answer": "Huquqiy aniqlik va himoyani ta'minlash"
+  },
+  {
+    "q": "Ko'chmas mulk huquqi boshqa shaxsga o'tganda davlat reyestridagi yozuv qachon yangilanadi?",
+    "options": [
+      "Og'zaki kelishuv bo'lgan kuni o'zidayoq",
+      "Pulning yarmi to'langan vaqtda darhol",
+      "Tegishli shartnoma ro'yxatdan o'tgach",
+      "Uch konturga kamayish hisobi"
+    ],
+    "answer": "Tegishli shartnoma ro'yxatdan o'tgach"
+  },
+  {
+    "q": "Qishloq xo'jaligi va Suv xo'jaligi vazirliklari yer boshqaruvida qanday hamkorlik qiladi?",
+    "options": [
+      "Suv va agrotexnik ma'lumotni bog'laydi",
+      "Soliq stavkalarini birga belgilaydi tegishli",
+      "Qurilish ruxsatnomalarini beradi tegishli",
+      "Sud nizolarini ko'rib chiqadi birgalikda"
+    ],
+    "answer": "Suv va agrotexnik ma'lumotni bog'laydi"
+  },
+  {
+    "q": "Fermer maydonida hosildorlik pasayganda qaysi ikki ko'rsatkich birgalikda tekshiriladi?",
+    "options": [
+      "Suv yetkazilishi va tuproq sifati",
+      "Soliq summasi va kredit miqdori hajmi",
+      "Xodimlar soni va traktor markasi turi",
+      "Bino rangi va devor balandligi"
+    ],
+    "answer": "Suv yetkazilishi va tuproq sifati"
+  },
+  {
+    "q": "Yangi sanoat loyihasini amalga oshirishda qaysi ikki soha xulosalari mustaqil olinadi?",
+    "options": [
+      "Soliq xulosasi va bank krediti",
+      "Ekologik baho va shaharsozlik",
+      "Yong'in xavfsizligi va militsiya",
+      "Mahalla raisi va hokim turdagi"
+    ],
+    "answer": "Ekologik baho va shaharsozlik"
+  },
+  {
+    "q": "Ekologiya yo'nalishidagi vakolatli organning yer resurslarini boshqarishdagi asosiy vazifasi nima?",
+    "options": [
+      "Yer muhofazasi va ekologik nazorat",
+      "Ekin ekish va hosilni yig'ish ishlari",
+      "Yo'llar qurish va svetofor o'rnatish",
+      "Uylarni sotish va ijaraga berish"
+    ],
+    "answer": "Yer muhofazasi va ekologik nazorat"
+  },
+  {
+    "q": "Yerga oid nizolarni sud tartibida ko'rib chiqish uchun xronologiya tuzishda nima yoziladi?",
+    "options": [
+      "Hujjat berilgan sana va o'zgarishlar",
+      "Xodimlarning maoshi va staji ko'rsatkichi",
+      "Qishloq xo'jaligi va suv",
+      "Soliq to'langan bank nomi ko'rsatkichi"
+    ],
+    "answer": "Hujjat berilgan sana va o'zgarishlar"
+  },
+  {
+    "q": "Davlat organining yer ajratish bo'yicha noqonuniy qaroridan qaysi organga shikoyat qilinadi?",
+    "options": [
+      "Tuman kadastr bo'limi boshlig'iga xat",
+      "Qishloq xo'jaligi vaziriga ariza",
+      "Tuman yer tuzuvchi muhandisiga ariza",
+      "Ma'muriy sudga murojaat qilinadi"
+    ],
+    "answer": "Ma'muriy sudga murojaat qilinadi"
+  },
+  {
+    "q": "Turli davlat idoralarining yerga oid axborot tizimlarini o'zaro bog'lashda nima ishlatiladi?",
+    "options": [
+      "Qog'ozdagi xatlar va pochta jo'natmalari",
+      "Telefon qo'ng'iroqlari va SMS xabarlari",
+      "Flak va muhrlangan konvertlar jo'natmasi",
+      "Yagona identifikator va standartlar"
+    ],
+    "answer": "Yagona identifikator va standartlar"
+  },
+  {
+    "q": "Idoralararo axborot almashinuvida ma'lumotlar xavfsizligini ta'minlash uchun qanday chora ko'riladi?",
+    "options": [
+      "Ruxsat darajalari va API belgilanadi",
+      "Ma'lumotlar ochiq e'lon qilinadi tegishli",
+      "Tizim har kuni o'chirib qo'yiladi kechasi",
+      "Kompuyterda saqlanadi tegishli joyda"
+    ],
+    "answer": "Ruxsat darajalari va API belgilanadi"
+  },
+  {
+    "q": "Yer poligoni suv tarmog'i va shaharsozlik qatlamlari bilan qanday vosita orqali bog'lanadi?",
+    "options": [
+      "Soliq kvitansiyasi raqami orqali",
+      "Uchastka kadastr raqami orqali",
+      "Fuqaro pasport seriyasi raqami",
+      "Tadbirkor Lizing kodi raqami orqali"
+    ],
+    "answer": "Uchastka kadastr raqami orqali"
+  },
+  {
+    "q": "Yer resurslarini boshqarishda xalqaro tajribani taqqoslashda qaysi ko'rsatkichlar olinadi?",
+    "options": [
+      "Mamlakat aholisi va hudud",
+      "Ro'yxat qamrovi va xizmat vaqti",
+      "Prezident staji va hukumat binolari",
+      "Pul birligi va valyuta kurslari"
+    ],
+    "answer": "Ro'yxat qamrovi va xizmat vaqti"
+  },
+  {
+    "q": "Xorijiy mamlakatlar yer boshqaruvi modelini O'zbekistonga tatbiq etishda nimaga e'tibor beriladi?",
+    "options": [
+      "Yerni xususiylashtirish tartibi",
+      "Ingliz tilida yuritishga erishish",
+      "Qonunlarni bekor qilishga erishish",
+      "Local huquq va sharoitga moslash"
+    ],
+    "answer": "Local huquq va sharoitga moslash"
+  },
+  {
+    "q": "Niderlandiyaning Kadaster tashkiloti qanday axborot tizimlari integratsiyasiga misol bo'ladi?",
+    "options": [
+      "Soliq va bank operatsiyalari",
+      "Politsiya va harbiy hisob tizimi",
+      "Tibbiyot va sug'urta tizimlari",
+      "Huquqiy va geografik axborot"
+    ],
+    "answer": "Huquqiy va geografik axborot"
+  },
+  {
+    "q": "Niderlandiya raqamli kadastr xizmatida obyekt identifikatori qanday vazifani bajaradi?",
+    "options": [
+      "Soliq undirish kvitansiyasi kodi",
+      "Bino egasining pasport seriyasi",
+      "Xarita va huquqiy yozuv ko'prigi",
+      "Qurilish ruxsatnomasi raqami kodi"
+    ],
+    "answer": "Xarita va huquqiy yozuv ko'prigi"
+  },
+  {
+    "q": "Germaniyada yerlarni konsolidatsiyalash jarayonida 12 tarqoq kontur 5 taga keltirilsa farq qancha?",
+    "options": [
+      "Besh konturga ko'payadi",
+      "Yettita konturga kamayadi",
+      "O'n ikkita kontur bo'lib",
+      "Uch konturga kamayadi hisobda"
+    ],
+    "answer": "Yettita konturga kamayadi"
+  },
+  {
+    "q": "Germaniyada yer konsolidatsiyasi loyihasini amalga oshirishda kimning manfaati hisobga olinadi?",
+    "options": [
+      "Davlat organlari xohishlari",
+      "Yirik korporatsiyalar xohishi",
+      "Barcha huquq egalari manfaati",
+      "Xorijiy investorlar xohishi"
+    ],
+    "answer": "Barcha huquq egalari manfaati"
+  },
+  {
+    "q": "Singapurning URA rejalashtirish tashkiloti tomonidan qabul qilingan Master Plan necha yillik?",
+    "options": [
+      "Besh yillik qisqa muddatli reja",
+      "Ellik yillik strategik reja varianti",
+      "Bir yillik moliyaviy reja varianti",
+      "O'n-o'n besh yillik rivojlanish"
+    ],
+    "answer": "O'n-o'n besh yillik rivojlanish"
+  },
+  {
+    "q": "Singapur tajribasida yer foydalanishini kompleks rejalashtirishda qaysi soha bog'lanadi?",
+    "options": [
+      "Qishloq xo'jaligi va turdagi",
+      "Transport va uy-joy tizimi",
+      "Chorvachilik va yaylovlar",
+      "O'rmonchilik va ovchilik"
+    ],
+    "answer": "Transport va uy-joy tizimi"
+  },
+  {
+    "q": "Estoniyaning raqamli davlat xizmatlarida yerga oid arizalarni ko'rib chiqishda qaysi tamoyil ishlaydi?",
+    "options": [
+      "Qog'ozda uch nusxada turdagi",
+      "Bir marta so'rash tamoyili",
+      "Har oy qayta ariza berish",
+      "Notarius tasdig'ini o'tkazish"
+    ],
+    "answer": "Bir marta so'rash tamoyili"
+  },
+  {
+    "q": "Estoniyada elektron yer xizmati jarayonini audit qilishda qaysi ko'rsatkich o'lchanadi?",
+    "options": [
+      "Qog'oz sahifalari va muhr",
+      "Xodimlar maoshi va staji",
+      "Qonunlarni darhol bekor qilish",
+      "Xizmat vaqti va audit izi"
+    ],
+    "answer": "Xizmat vaqti va audit izi"
+  },
+  {
+    "q": "Avstraliyada yer resurslarini boshqarish tizimi qaysi davlat tuzilishiga asoslangan?",
+    "options": [
+      "Markazlashgan unitar davlat",
+      "Konfederatsiya uyushmasi tuzilishiga",
+      "Shtat va hududlar federatsiyasiga",
+      "Monarxiya boshqaruv tuzilishiga"
+    ],
+    "answer": "Shtat va hududlar federatsiyasiga"
+  },
+  {
+    "q": "Avstraliyada turli shtatlarning kadastr qatlamlarini umumlashtirishda nima uyg'unlashtiriladi?",
+    "options": [
+      "Soliq stavkalari va jarimasi",
+      "Shtat gubernatorlari qarorlari",
+      "Xodimlarning kiyim formasi",
+      "Koordinata va atribut formati"
+    ],
+    "answer": "Koordinata va atribut formati"
+  },
+  {
+    "q": "Yaponiya shahar rejalashtirishida yer ajratish va qurilishda qaysi xaritalar muhim hisoblanadi?",
+    "options": [
+      "Tuproq unumdorligi xaritalari",
+      "Ekinlar hosildorligi xaritasi",
+      "Tabiiy ofat xavfi xaritalari",
+      "Yaylovlar va ozuqa xaritasi"
+    ],
+    "answer": "Tabiiy ofat xavfi xaritalari"
+  },
+  {
+    "q": "Suv bosish xavfi yuqori bo'lgan zonada ijtimoiy obyekt joylashtirishda nima talab etiladi?",
+    "options": [
+      "Soliq imtiyozi berilishi sharti",
+      "Bino qavatini past qilish sharti",
+      "Qurilishni yashirin olib borish",
+      "Muqobil variant va muhandislik"
+    ],
+    "answer": "Muqobil variant va muhandislik"
+  },
+  {
+    "q": "BMTning FAO tashkiloti VGGT mas'uliyatli yer boshqaruvi tavsiyalari qaysi yili ma'qullangan?",
+    "options": [
+      "2000-yilda ma'qullangan",
+      "2020-yilda ma'qullangan",
+      "1995-yilda ma'qullangan",
+      "2012-yilda ma'qullangan"
+    ],
+    "answer": "2012-yilda ma'qullangan"
+  },
+  {
+    "q": "FAO VGGT tavsiyalarida yer resurslarini boshqarishda qaysi tamoyillar ilgari suriladi?",
+    "options": [
+      "Huquqiy kafolat va shaffoflik",
+      "Yerni xususiylashtirish tartibi",
+      "Davlat nazoratini bekor qilish",
+      "Xorijliklarga yerlarni sotib"
+    ],
+    "answer": "Huquqiy kafolat va shaffoflik"
+  },
+  {
+    "q": "ISO 19152 xalqaro standarti hisoblangan LADM modeli nimani konseptual modellashtiradi?",
+    "options": [
+      "Soliq va buxgalteriya hisobini",
+      "Yer ma'murchiligi ma'lumotlarini",
+      "Yo'l harakati xavfsizligini",
+      "Ob-havo prognozi tizimini yaratish"
+    ],
+    "answer": "Yer ma'murchiligi ma'lumotlarini"
+  },
+  {
+    "q": "LADM konseptual modelida qaysi uchta asosiy sinf o'zaro bog'lanishi ko'rsatiladi?",
+    "options": [
+      "Soliq, jarima va bank hisob",
+      "Shaxs, huquq va fazoviy birlik",
+      "Bino, qavat va derazalar soni",
+      "Traktor, yo'qilg'i va haydovchi"
+    ],
+    "answer": "Shaxs, huquq va fazoviy birlik"
+  },
+  {
+    "q": "Pilot loyihada 200 yozuvdan 40 tasi nomuvofiq bo'lsa boshlang'ich xato ulushi qancha?",
+    "options": [
+      "Yigirma foiz boshlang'ich xato ulushini tashkil etadi",
+      "Qirq foizni tashkil etadi hisobda aytilganda",
+      "O'n foizni tashkil etadi miqdoran aytilganda",
+      "Ellik foizni tashkil etadi jami hisobida turdagi"
+    ],
+    "answer": "Yigirma foiz boshlang'ich xato ulushini tashkil etadi"
+  },
+  {
+    "q": "Pilot loyihada xatolar tuzatilgach nomuvofiq yozuvlar 10 taga tushsa xato ulushi qancha?",
+    "options": [
+      "O'n foizni tashkil etadi",
+      "Yigirma foizni tashkil etadi",
+      "Besh foizni tashkil etadi",
+      "Nol foizni tashkil etadi"
+    ],
+    "answer": "Besh foizni tashkil etadi"
+  },
+  {
+    "q": "Ilg'or xalqaro tajribani O'zbekiston sharoitiga moslashtirishda birinchi bosqich qanday o'tkaziladi?",
+    "options": [
+      "Pilot loyiha orqali sinaladi",
+      "Butun respublikada birdan joriy",
+      "Qonunga o'zgartirish kiritish",
+      "Xorijiy mutaxassislarga topshirish"
+    ],
+    "answer": "Pilot loyiha orqali sinaladi"
+  }
+];
+
+    const STORAGE_KEY = "yrb_quiz_records_v1";
+    const LETTERS = ["A", "B", "C", "D"];
+
+    let modules = [];
+    let currentMode = null; // { id, title, questions }
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let answeredCount = 0;
+    let isLocked = false;
+    let nextTimer = null;
+
+    // Fisher-Yates shuffle
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    function clearPendingTimer() {
+      if (nextTimer !== null) {
+        clearTimeout(nextTimer);
+        nextTimer = null;
+      }
+    }
+
+    function showScreen(screenId) {
+      clearPendingTimer();
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    // Split ALL_QUESTIONS into 4 balanced modules
+    function buildModules() {
+      const total = ALL_QUESTIONS.length;
+      const baseSize = Math.floor(total / 4);
+      const remainder = total % 4;
+      const result = [];
+      let cursor = 0;
+
+      for (let i = 0; i < 4; i++) {
+        const size = baseSize + (i < remainder ? 1 : 0);
+        const slice = ALL_QUESTIONS.slice(cursor, cursor + size);
+        result.push({
+          id: "part_" + (i + 1),
+          title: (i + 1) + "-Bo‘lim",
+          startNum: cursor + 1,
+          endNum: cursor + size,
+          questions: slice
+        });
+        cursor += size;
+      }
+      return result;
+    }
+
+    function getRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRecord(modeId, percent, correct, total) {
+      const records = getRecords();
+      const prev = records[modeId];
+      let isNewRecord = false;
+
+      if (!prev || percent > prev.percent || (percent === prev.percent && correct > prev.correct)) {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const yyyy = now.getFullYear();
+        records[modeId] = {
+          percent,
+          correct,
+          total,
+          date: `${dd}.${mm}.${yyyy}`
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {}
+        isNewRecord = true;
+      }
+      return isNewRecord;
+    }
+
+    function renderHome() {
+      document.getElementById("total-questions-badge").textContent = `Jami: ${ALL_QUESTIONS.length} ta savol`;
+
+      const grid = document.getElementById("modules-grid");
+      grid.innerHTML = "";
+      modules.forEach((mod) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "module-card";
+        card.innerHTML = `
+          <span class="module-pill">${mod.title}</span>
+          <div>
+            <div class="module-range">${mod.startNum}–${mod.endNum}-savollar</div>
+            <div class="module-meta">
+              <span>${mod.questions.length} ta savol</span>
+              <span class="module-arrow">→</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          startQuiz({
+            id: mod.id,
+            title: mod.title,
+            questions: mod.questions
+          });
+        });
+        grid.appendChild(card);
+      });
+
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const records = getRecords();
+      const list = document.getElementById("records-list");
+      list.innerHTML = "";
+
+      const entries = [
+        { id: "quick_30", label: "⚡ Tezkor 30" },
+        ...modules.map((m) => ({ id: m.id, label: m.title }))
+      ];
+
+      entries.forEach((entry) => {
+        const rec = records[entry.id];
+        const row = document.createElement("div");
+        row.className = "record-row";
+        if (rec) {
+          row.innerHTML = `
+            <div class="record-name">
+              ${entry.label}
+              <span class="record-date">${rec.date}</span>
+            </div>
+            <div class="record-score">
+              ${rec.percent}%
+              <small>${rec.correct} / ${rec.total} to‘g‘ri</small>
+            </div>
+          `;
+        } else {
+          row.innerHTML = `
+            <div class="record-name">${entry.label}</div>
+            <div class="record-empty">Natija yo‘q</div>
+          `;
+        }
+        list.appendChild(row);
+      });
+    }
+
+    function startQuiz(modeConfig) {
+      clearPendingTimer();
+      currentMode = modeConfig;
+      const pool = shuffleArray(modeConfig.questions);
+      const selected = modeConfig.limit ? pool.slice(0, modeConfig.limit) : pool;
+
+      activeQuestions = selected.map((item) => ({
+        q: item.q,
+        options: shuffleArray(item.options),
+        answer: item.answer
+      }));
+
+      currentIndex = 0;
+      correctCount = 0;
+      answeredCount = 0;
+      isLocked = false;
+
+      document.getElementById("question-mode-label").textContent = modeConfig.title;
+      showScreen("quiz-screen");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearPendingTimer();
+      isLocked = false;
+      const total = activeQuestions.length;
+      const currentQ = activeQuestions[currentIndex];
+
+      document.getElementById("quiz-counter").textContent = `${currentIndex + 1} / ${total}`;
+      const progressPct = ((currentIndex) / total) * 100;
+      document.getElementById("progress-fill").style.width = `${progressPct}%`;
+      document.getElementById("question-text").textContent = currentQ.q;
+
+      const optionsContainer = document.getElementById("options-list");
+      optionsContainer.innerHTML = "";
+
+      currentQ.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <span class="option-letter">${LETTERS[idx] || (idx + 1)}</span>
+          <span>${optText}</span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(btn, optText));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedBtn, selectedText) {
+      if (isLocked) return;
+      isLocked = true;
+      answeredCount++;
+
+      const currentQ = activeQuestions[currentIndex];
+      const isCorrect = selectedText === currentQ.answer;
+      const allBtns = document.querySelectorAll("#options-list .option-btn");
+
+      allBtns.forEach((btn) => {
+        btn.disabled = true;
+        const textSpan = btn.querySelector("span:last-child");
+        if (textSpan && textSpan.textContent === currentQ.answer) {
+          btn.classList.add("correct");
+        }
+      });
+
+      if (isCorrect) {
+        correctCount++;
+        selectedBtn.classList.add("correct");
+      } else {
+        selectedBtn.classList.add("wrong");
+      }
+
+      const delay = isCorrect ? 350 : 1500;
+      nextTimer = setTimeout(() => {
+        nextTimer = null;
+        if (currentIndex + 1 < activeQuestions.length) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          finishQuiz();
+        }
+      }, delay);
+    }
+
+    function finishQuiz() {
+      clearPendingTimer();
+      const total = activeQuestions.length;
+      const wrongCount = total - correctCount;
+      const percent = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      const isNewRecord = saveRecord(currentMode.id, percent, correctCount, total);
+
+      document.getElementById("result-mode-title").textContent = `${currentMode.title} — Natija`;
+      document.getElementById("result-percent").textContent = `${percent}%`;
+      document.getElementById("result-summary").textContent = `${total} ta savoldan ${correctCount} tasi to‘g‘ri (${answeredCount} ta javob berildi)`;
+      document.getElementById("stat-correct").textContent = correctCount;
+      document.getElementById("stat-wrong").textContent = wrongCount;
+
+      const banner = document.getElementById("new-record-banner");
+      if (isNewRecord && correctCount > 0) {
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+
+      showScreen("result-screen");
+    }
+
+    // Event bindings
+    document.getElementById("btn-enter").addEventListener("click", () => {
+      renderHome();
+      showScreen("home-screen");
+    });
+
+    document.getElementById("btn-quick-30").addEventListener("click", () => {
+      startQuiz({
+        id: "quick_30",
+        title: "⚡ Tezkor 30",
+        questions: ALL_QUESTIONS,
+        limit: 30
+      });
+    });
+
+    document.getElementById("btn-clear-records").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      renderLeaderboard();
+    });
+
+    document.getElementById("btn-back-home").addEventListener("click", () => {
+      clearPendingTimer();
+      renderHome();
+      showScreen("home-screen");
+    });
+
+    document.getElementById("btn-finish-early").addEventListener("click", () => {
+      finishQuiz();
+    });
+
+    document.getElementById("btn-retry").addEventListener("click", () => {
+      if (currentMode) {
+        startQuiz(currentMode);
+      }
+    });
+
+    document.getElementById("btn-result-home").addEventListener("click", () => {
+      renderHome();
+      showScreen("home-screen");
+    });
+
+    // Init
+    modules = buildModules();
+    renderHome();
+  </script>
+</body>
+</html>
